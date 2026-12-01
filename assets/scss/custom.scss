@@ -1903,3 +1903,55 @@ body.dark .maimai-map-list {
     transform: none;
   }
 }
+
+/* maimai map: "Try my B50 plugin" button beside the page title
+   (layouts/shortcodes/maimai-map.html, page in static/maimai-map/b50-playcount/) */
+.maimai-map-titlebar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+}
+
+.maimai-map-titlebar h1 {
+  margin-bottom: 0;
+}
+
+.maimai-map-title-cta {
+  align-items: center;
+  background: var(--cf-accent);
+  border: 1px solid var(--cf-accent);
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(37, 111, 156, 0.22);
+  color: #fff !important;
+  display: inline-flex;
+  font-size: 0.95rem;
+  font-weight: 700;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.2rem;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.maimai-map-title-cta:hover {
+  filter: brightness(1.08);
+}
+
+.maimai-map-title-cta:focus-visible {
+  outline: 3px solid rgba(37, 111, 156, 0.45);
+  outline-offset: 2px;
+}
+
+body.dark .maimai-map-title-cta {
+  box-shadow: none;
+  color: #0c121b !important;
+}
+
+@media (max-width: 575.98px) {
+  .maimai-map-titlebar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

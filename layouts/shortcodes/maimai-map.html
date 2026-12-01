@@ -1,7 +1,21 @@
 {{ $mapsKey := os.Getenv "HUGO_MAIMAI_GOOGLE_MAPS_KEY" | default site.Params.maimai_google_maps_key }}
 {{ $baiduMapsAk := os.Getenv "HUGO_MAIMAI_BAIDU_MAPS_AK" }}
+<a class="maimai-map-title-cta" href="{{ "maimai-map/b50-playcount/" | relURL }}">Try my B50 plugin <span aria-hidden="true">&rarr;</span></a>
 <script>
-  document.currentScript.closest(".article")?.classList.add("maimai-map-page");
+  (() => {
+    const script = document.currentScript;
+    const article = script.closest(".article");
+    article?.classList.add("maimai-map-page");
+    // Move the B50 plugin button beside the page title; if the title is not found it stays above the map.
+    const cta = script.previousElementSibling;
+    const title = article?.querySelector(".article-container h1");
+    if (cta?.classList.contains("maimai-map-title-cta") && title) {
+      const bar = document.createElement("div");
+      bar.className = "maimai-map-titlebar";
+      title.replaceWith(bar);
+      bar.append(title, cta);
+    }
+  })();
 </script>
 <div
   class="maimai-map-app"

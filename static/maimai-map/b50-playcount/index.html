@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B50 + Play Count | maimai DX NET bookmarklet</title>
+<meta name="description" content="A bookmarklet for maimai DX NET International that draws your Best 50 as one image, with the play count of every chart.">
+<link rel="canonical" href="https://www.frankfcc.com/maimai-map/b50-playcount/">
+<script>try{var t=localStorage.getItem('wcTheme');if(t==='0')document.documentElement.dataset.theme='light';else if(t==='1')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a hobby tool for one arcade player
+   IDEA the output image itself: a dark score card in maimai difficulty colours, with the play-count pill as the hero
+   PICTURE one result tile drawn large, numbered parts explained beside it, plus the play-count colour scale
+   COLOUR night navy band (same ground as the image), master purple support, play-count blue accent, warm yellow markers
+   TYPE M PLUS Rounded 1c (arcade-rounded display) + Inter text
+   LAYOUT laptop: title row, then install card left and the drawn tile right in one navy band; phone: title, tile, install */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e14);--ink:light-dark(#121620,#e6eaf2);--muted:light-dark(#566074,#9aa4b8);--rule:light-dark(#e3e7ee,#232a38);--panel:light-dark(#f5f7fb,#121722);--link:light-dark(#1f63c4,#7cb8ff);--navy:#0f1420;--navy2:#171d2b;--navy-ink:#e8ecf4;--navy-muted:#a3adc2;--mas:#a259e6;--pc:#338ced;--pc-hi:#6aabf1;--mark:#ffd166;--sans:Inter,-apple-system,"Hiragino Sans","Segoe UI",Roboto,sans-serif;--round:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",Inter,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;margin:0}
+a{color:var(--link)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.back{display:inline-block;margin:0 0 18px;color:var(--navy-muted);font-size:15px;text-decoration:none}
+.back:hover{color:#fff}
+.top{background:var(--navy);color:var(--navy-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,52px))}
+h1{font:800 clamp(34px,5vw,50px)/1.05 var(--round);letter-spacing:-.02em;margin:0 0 12px}
+h1 b{color:var(--pc-hi);font-weight:800}
+.lede{font-size:17px;max-width:62ch;margin:0;color:var(--navy-ink)}
+.small{font-size:14px;color:var(--navy-muted);margin:10px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"inst pic" "inst info";grid-template-rows:auto 1fr;gap:16px 28px;margin-top:30px;align-items:start}
+.card{grid-area:inst}
+.pic{grid-area:pic}
+.info{grid-area:info}
+.card{background:var(--navy2);border:1px solid #2a3245;border-radius:18px;padding:22px}
+h2{font:800 24px/1.15 var(--round);margin:0 0 14px;letter-spacing:-.01em}
+.top h2{color:#fff}
+.copyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 16px/1 var(--sans);border-radius:12px;cursor:pointer;min-height:44px}
+.copy{background:var(--pc);color:#fff;border:0;padding:14px 20px}
+.copy:hover{background:#2370cd}
+.copy:focus-visible,.tab:focus-visible,.drag:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.msg{font-size:14px;color:var(--navy-muted)}
+.msg.ok{color:#8fe3ad}
+textarea{display:block;width:100%;margin-top:12px;height:68px;resize:vertical;background:#0b0f18;color:#c9d3e6;border:1px solid #2d3649;border-radius:10px;padding:10px;font:13px/1.4 var(--mono);overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px;margin:20px 0 12px;flex-wrap:wrap}
+.tab{background:transparent;color:var(--navy-muted);border:1px solid #333c52;padding:10px 14px;font-size:15px}
+.tab[aria-selected=true]{background:#e8ecf4;color:#0f1420;border-color:#e8ecf4}
+ol.steps{margin:0;padding-left:22px}
+ol.steps li{margin:0 0 9px;padding-left:4px}
+ol.steps li::marker{font-weight:700;color:var(--pc-hi)}
+.steps b{color:#fff}
+.drag{display:inline-block;background:var(--mas);color:#fff;font:700 15px/1 var(--sans);padding:12px 16px;border-radius:999px;text-decoration:none;cursor:grab;margin:4px 0 8px}
+kbd{font:600 13px var(--mono);background:#0b0f18;border:1px solid #333c52;border-radius:6px;padding:1px 6px;color:#dfe6f3}
+.pic,.info{display:grid;gap:16px}
+.tile{width:100%;height:auto;display:block;font-family:var(--sans)}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.parts li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;color:var(--navy-ink)}
+.parts i{font:700 13px/24px var(--sans);font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--mark);color:#241a00;text-align:center}
+.parts li.hero{background:#1d2a44;border-radius:10px;padding:8px 10px;margin:0 -10px}
+.scale{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--navy-muted)}
+.scale span{font:700 13px/1 var(--sans);padding:6px 10px;border-radius:999px}
+.note{font-size:14px;color:var(--navy-muted);margin:0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.cols h2{font-size:21px}
+.cols p,.cols li{font-size:16px}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin-bottom:8px}
+.formula{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font:14px/1.5 var(--mono);overflow-wrap:anywhere}
+.fine{font-size:14px;color:var(--muted);margin-top:28px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"pic" "inst" "info";grid-template-rows:auto}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.card{padding:16px}h2{font-size:22px}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <a class="back" href="/maimai-map/">&larr; maimai Location Map</a>
+    <h1>B50 + <b>Play Count</b></h1>
+    <p class="lede">A bookmarklet for maimai DX NET International. Tap it while you are logged in and it draws your Best 50 as one image, with how many times you have played every chart.</p>
+    <p class="small">Unofficial fan tool, version 1.0.0. No app, no account, no password.</p>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="inst">
+        <h2 id="inst">Install it once</h2>
+        <div class="copyrow">
+          <button class="copy" id="copy" type="button">Copy bookmarklet</button>
+          <span class="msg" id="msg" role="status">23,000 characters, starts with <kbd>javascript:</kbd></span>
+        </div>
+        <label class="msg" for="code" style="display:block;margin-top:12px">Or select the code yourself:</label>
+        <textarea id="code" readonly spellcheck="false">javascript:(async()=&gt;{"use%20strict";const%20t="https://maimaidx-eng.com/maimai-mobile/",e="b50pc-root",n="b50pc-consts-v1",o=[["maistats%20song%20DB","https://maimai-charts.muhwan.dev/data.json"],["dxrating%20dxdata","https://cdn.jsdelivr.net/gh/gekichumai/dxrating@main/packages/dxdata/dxdata.json"]],a='"Hiragino%20Sans","Hiragino%20Kaku%20Gothic%20ProN","Noto%20Sans%20JP","Noto%20Sans%20CJK%20JP","Yu%20Gothic%20UI",Meiryo,-apple-system,BlinkMacSystemFont,"Segoe%20UI",Roboto,"Helvetica%20Neue",Arial,sans-serif',r=/iP(hone|ad|od)/.test(navigator.userAgent)||"MacIntel"===navigator.platform&amp;&amp;navigator.maxTouchPoints&gt;1,s={1004999:222,999999:214,989999:206,969999:176,799999:128},i=[[1005e3,224],[1e6,216],[995e3,211],[99e4,208],[98e4,203],[97e4,200],[94e4,168],[9e5,152],[8e5,136],[75e4,120],[7e5,112],[6e5,96],[5e5,80],[0,16]],l={basic:["BAS","%233fbf5a","%23ffffff"],advanced:["ADV","%23f0a92b","%23ffffff"],expert:["EXP","%23f0506e","%23ffffff"],master:["MAS","%23a259e6","%23ffffff"],remaster:["Re:M","%23e7d2ff","%233a2460"]},c=[[41,"%239dc8f7","%230b1a33","41+"],[21,"%236aabf1","%230b1a33","21\u201340"],[11,"%23338ced","%23ffffff","11\u201320"],[6,"%232370cd","%23ffffff","6\u201310"],[3,"%231757ac","%23ffffff","3\u20135"],[0,"%230e3d7e","%23dbe8ff","1\u20132"]],d=[[15e3,"Rainbow",0],[14500,"Platinum","%23f3ead0"],[14e3,"Gold","%23f2c94c"],[13e3,"Silver","%23cfd8e6"],[12e3,"Bronze","%23d99b63"],[1e4,"Purple","%23b88cff"],[7e3,"Red","%23ff7a7a"],[4e3,"Yellow","%23ffd166"],[2e3,"Green","%235fdc8b"],[1e3,"Blue","%236fb2ff"],[0,"White","%23eef2f8"]],f={Normal:["%23e3e8ef","%231f2633"],Bronze:["%23d99b63","%232b1a0b"],Silver:["%23cfd8e6","%231c2230"],Gold:["%23f2c94c","%232b2208"],Rainbow:[0,"%231b1b22"]},u=document.getElementById(e);u&amp;&amp;(u.b50pcClose?u.b50pcClose():u.remove());const%20g=document.createElement("div");g.id=e,g.style.cssText="all:initial;position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:block";const%20p=g.attachShadow({mode:"open"});p.innerHTML=`&lt;style&gt;\n:host{all:initial}\n*{box-sizing:border-box}\n.wrap{position:fixed;top:0;left:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;background:%230b0e14;color:%23e6eaf2;font:14px/1.45%20${a};-webkit-text-size-adjust:100%25}\n.bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px%2016px;padding-top:max(10px,env(safe-area-inset-top));background:%2312161f;border-bottom:1px%20solid%20%23252b38}\n.ttl{font-weight:700;font-size:15px;margin-right:auto;white-space:nowrap}\n.seg{display:inline-flex;border:1px%20solid%20%23343c4d;border-radius:9px;overflow:hidden}\n.seg%20button{border:0;border-radius:0}\n.seg%20button+button{border-left:1px%20solid%20%23343c4d}\nbutton,.btn{font:600%2013px/1%20${a};color:%23e6eaf2;background:%231f2533;border:1px%20solid%20%23343c4d;border-radius:9px;padding:9px%2012px;cursor:pointer;text-decoration:none;display:inline-block;-webkit-tap-highlight-color:transparent}\nbutton[aria-pressed=true]{background:%232370cd;color:%23fff}\nbutton:disabled{opacity:.45;cursor:default}\nbutton[hidden]{display:none}\n.prog{height:3px;background:%231f2533}\n.prog%20i{display:block;height:100%25;width:0;background:%23338ced;transition:width%20.25s}\n.status{padding:12px%2016px;color:%23a9b3c6}\n.status.err{color:%23ffb4a8}\n.status.ok{color:%239fe0b4}\n.status%20.btn{margin-top:10px}\n.out{padding:0%2012px%2028px}\n.out%20img{display:block;width:100%25;max-width:1860px;height:auto;margin:0%20auto;border-radius:10px}\n.hint{max-width:1860px;margin:8px%20auto%200;color:%237f8aa0;font-size:12px;text-align:center}\n&lt;/style&gt;&lt;div%20class="wrap"%20role="dialog"%20aria-label="B50%20with%20play%20counts"&gt;\n&lt;div%20class="bar"&gt;&lt;span%20class="ttl"&gt;B50%20+%20Play%20Count&lt;/span&gt;\n&lt;span%20class="seg"&gt;&lt;button%20data-sort="rating"%20aria-pressed="true"%20disabled&gt;Rating%20order&lt;/button&gt;&lt;button%20data-sort="pc"%20aria-pressed="false"%20disabled&gt;Play%20count%20order&lt;/button&gt;&lt;/span&gt;\n&lt;button%20data-act="save"%20disabled&gt;Save%20PNG&lt;/button&gt;&lt;button%20data-act="share"%20hidden&gt;Share&lt;/button&gt;&lt;button%20data-act="close"%20aria-label="Close"&gt;\u2715&lt;/button&gt;&lt;/div&gt;\n&lt;div%20class="prog"&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;div%20class="status"%20role="status"&gt;&lt;/div&gt;&lt;div%20class="out"&gt;&lt;/div&gt;&lt;/div&gt;`,document.body.appendChild(g);const%20h=t=&gt;p.querySelector(t),m=document.documentElement.style.overflow;document.documentElement.style.overflow="hidden";let%20b="",y=!1;const%20w=t=&gt;{"Escape"===t.key&amp;&amp;x()};function%20x(){y=!0,document.removeEventListener("keydown",w),b&amp;&amp;URL.revokeObjectURL(b),g.remove(),document.documentElement.style.overflow=m}function%20v(t,e,n){const%20o=h(".status");o.className="status"+(n?"%20"+n:""),o.textContent=t,null!=e&amp;&amp;(h(".prog%20i").style.width=Math.round(100*e)+"%25")}function%20k(t,e,n){if(v(t,null,"err"),h(".prog").style.display="none",p.querySelectorAll('.seg,[data-act="save"],[data-act="share"]').forEach((t=&gt;{t.hidden=!0,t.style.display="none"})),n){const%20t=document.createElement("a");t.className="btn",t.href=n,t.textContent=e,h(".status").append(document.createElement("br"),t)}}document.addEventListener("keydown",w),g.b50pcClose=x;const%20S=t=&gt;Object.assign(new%20Error(t),{user:!0}),E=t=&gt;new%20Promise((e=&gt;setTimeout(e,t))),T=t=&gt;(t||"").replace(/[\s\u3000]+/g,"%20").trim(),N=t=&gt;(t||"").normalize("NFKC").toLowerCase().replace(/\s+/g,""),C=e=&gt;e?new%20URL(e,t).href:"",_=t=&gt;((t||"").match(/music_icon_([a-z0-9_]+?)\.png/)||[])[1]||"",D=e=&gt;t+"img/music_icon_"+e+".png",P=t+"img/music_dx.png",M=t+"img/music_standard.png",A=t=&gt;((t||"").match(/([0-9a-f]{16})\.png/)||[])[1]||"",R=t=&gt;{const%20e=(t||"").match(/(\d{1,3})\.(\d{1,4})\s*%25/);return%20e?1e4*+e[1]+%20+(e[2]+"000").slice(0,4):null},L=(t,e)=&gt;{const%20n=Math.min(e,1005e3),o=s[n]||i.find((t=&gt;n&gt;=t[0]))[1];return%20Math.floor(t*n*o/1e8)},I=t=&gt;{const%20e=/^(\d+)(\+?)$/.exec(t||"");if(!e)return%20null;const%20n=10*+e[1];return[e[2]?n+6:n,e[2]?n+9:n+5,+e[1]&gt;=7]};let%20O=0;async%20function%20j(){const%20t=Date.now(),e=Math.max(t,O);O=e+250+150*Math.random(),e&gt;t&amp;&amp;await%20E(e-t)}async%20function%20B(e){let%20n;for(let%20o=0;o&lt;3;o++){if(o&amp;&amp;await%20E(1e3*o),await%20j(),y)throw%20Object.assign(new%20Error("cancelled"),{cancel:!0});let%20a;try{a=await%20fetch(t+e,{credentials:"include",cache:"no-store"})}catch(t){n=t;continue}const%20r=await%20a.text();if(/^\/maimai-mobile\/error\//.test(new%20URL(a.url).pathname)||/title_error\.png|ERROR\s*CODE|Please%20login%20again|connection%20time%20has%20been%20expired/i.test(r)){const%20t=(r.replace(/&lt;[^&gt;]+&gt;/g,"%20").match(/ERROR\s*CODE\s*[:\uff1a]?\s*(\d+)/i)||[])[1];throw%20S("DX%20NET%20answered%20with%20its%20error%20page"+(t?"%20(error%20code%20"+t+")":"")+".%20You%20are%20probably%20logged%20out,%20or%20DX%20NET%20is%20in%20its%20maintenance%20window.%20Log%20in%20at%20maimaidx-eng.com,%20then%20run%20the%20bookmark%20again.")}if(a.ok)return(new%20DOMParser).parseFromString(r,"text/html");n=new%20Error("HTTP%20"+a.status),n.status=a.status}if(n&amp;&amp;503===n.status)throw%20S("DX%20NET%20is%20unavailable%20right%20now%20(HTTP%20503),%20which%20usually%20means%20maintenance.%20Try%20again%20later.");throw%20n}function%20q(t){const%20e={};for(const%20n%20of%20t.songs||[])for(const%20t%20of%20n.sheets||[]){const%20o=null!=t.internalLevel?parseFloat(t.internalLevel):t.regionOverrides&amp;&amp;t.regionOverrides.intl&amp;&amp;t.regionOverrides.intl.internalLevelValue||t.internalLevelValue;if(!(o&gt;0&amp;&amp;/^(dx|std)$/.test(t.type)))continue;const%20a=n.title+"\t"+t.type+"\t"+t.difficulty;(e[a]=e[a]||[]).push([Math.round(10*o),A(n.jacketUrl),n.artist||""])}const%20n={};for(const%20t%20in%20e)n[t]=1===e[t].length?e[t][0][0]:e[t];return%20n}let%20X=null;function%20z(t,e){let%20n=t.m[e.title+"\t"+e.type+"\t"+e.diff];if(void%200===n){if(!X){X={};for(const%20e%20in%20t.m){const%20n=e.split("\t");X[N(n[0])+"\t"+n[1]+"\t"+n[2]]=t.m[e]}}n=X[N(e.title)+"\t"+e.type+"\t"+e.diff]}if(Array.isArray(n)){const%20t=A(e.jacket);n=(n.find((e=&gt;t&amp;&amp;e[1]===t))||n.find((t=&gt;N(t[2])===N(e.artist)))||n[0])[0]}return%20n??null}const%20U=(t,e)=&gt;t+"%20"+e+"px%20"+a,F=36;function%20G(t,e,n,o,a,r){t.beginPath(),t.moveTo(e+r,n),t.arcTo(e+o,n,e+o,n+a,r),t.arcTo(e+o,n+a,e,n+a,r),t.arcTo(e,n+a,e,n,r),t.arcTo(e,n,e+o,n,r),t.closePath()}function%20H(t,e,n,o,a,r,s,i){return%20t.font=a,t.fillStyle=r,t.textAlign=s||"left",t.textBaseline="alphabetic",i&amp;&amp;(e=function(t,e,n){if(t.measureText(e).width&lt;=n)return%20e;const%20o=Array.from(e);let%20a=0,r=o.length;for(;a&lt;r;){const%20e=a+r+1&gt;&gt;1;t.measureText(o.slice(0,e).join("")+"\u2026").width&lt;=n?a=e:r=e-1}return%20o.slice(0,a).join("")+"\u2026"}(t,e,i)),t.fillText(e,n,o),t.measureText(e).width}function%20Y(t,e,n){const%20o=t.createLinearGradient(e,0,e+n,0),a=["%23ff6b8b","%23ffb35c","%23ffe45c","%236be08a","%235cc8ff","%23a98bff"];return%20a.forEach(((t,e)=&gt;o.addColorStop(e/(a.length-1),t))),o}function%20$(t,e,n,o,a,r,s,i,l){const%20d=o.reduce(((t,e)=&gt;t+e.rt),0),f=o.length,u=o.reduce(((t,e)=&gt;t+(e.pc||0)),0),g=H(t,e,a+4,r+32,U("bold",26),"%23ffffff"),p=H(t,n,a+4+g+12,r+32,U("600",16),"%238892a6");H(t,f?d+"%20total%20%20\xb7%20%20"+(d/f).toFixed(1)+"%20avg%20%20\xb7%20%20"+Math.min(...o.map((t=&gt;t.rt)))+"%20lowest%20%20\xb7%20%20"+u+"%20plays"+("pc"===l?"%20%20\xb7%20%20sorted%20by%20play%20count":""):"no%20charts%20yet",a+4+g+12+p+22,r+32,U("600",17),"%23c4ccda"),i&amp;&amp;function(t,e,n){const%20o=c.slice().reverse();t.font=U("bold",14);const%20a=o.map((e=&gt;t.measureText(e[3]).width+20));t.font=U("600",15);const%20r="Play%20count%20(PC)",s=t.measureText(r).width;let%20i=e-(a.reduce(((t,e)=&gt;t+e),0)+6*(a.length-1))-s-12;H(t,r,i,n,U("600",15),"%238892a6"),i+=s+12,o.forEach(((e,o)=&gt;{G(t,i,n-18,a[o],25,12.5),t.fillStyle=e[1],t.fill(),H(t,e[3],i+a[o]/2,n,U("bold",14),e[2],"center"),i+=a[o]+6}))}(t,a+s,r+32)}function%20J(t,e,n,o,a){e.forEach(((e,r)=&gt;function(t,e,n,o,a){const%20r=l[e.diff]||l.master;G(t,o,a,348,136,14),t.fillStyle="%231b2130",t.fill(),t.lineWidth=2,t.strokeStyle=r[1],t.stroke();const%20s=116,i=o+10,d=a+10;t.save(),G(t,i,d,s,s,9),t.clip();const%20f=n[e.jacket];f?t.drawImage(f,i,d,s,s):(t.fillStyle="%232b3345",t.fillRect(i,d,s,s),H(t,Array.from(e.title||"?")[0],i+58,d+58+14,U("bold",40),"%235b6782","center")),t.restore();const%20u="%23"+e.no;t.font=U("bold",13);const%20g=t.measureText(u).width+12;G(t,i+5,d+5,g,21,7),t.fillStyle="rgba(8,10,16,.82)",t.fill(),H(t,u,i+11,d+20,U("bold",13),"%23ffffff");const%20p=n["dx"===e.type?P:"std"===e.type?M:""];p&amp;&amp;t.drawImage(p,i+4,d+s-21,60,17);const%20h=o+138;H(t,e.title||"(no%20title)",h,a+29,U("bold",17),"%23f2f5fa","left",198);const%20m=r[0]+"%20"+(null==e.ds?"?":(e.ds/10).toFixed(1)+(e.est?"?":""));t.font=U("bold",14);const%20b=t.measureText(m).width+16;G(t,h,a+38,b,24,7),t.fillStyle=r[1],t.fill(),H(t,m,h+8,a+55,U("bold",14),r[2]),H(t,"\u2192%20"+e.rt,h+b+9,a+57,U("bold",20),"%23ffffff");const%20y=H(t,null==(x=e.ach)?"\u2014":Math.floor(x/1e4)+"."+String(x%251e4).padStart(4,"0")+"%25",h,a+92,U("bold",24),"%23ffffff"),w=n[D(e.rankName)];var%20x;w&amp;&amp;e.rankName&amp;&amp;t.drawImage(w,h+y+6,a+71,55,25);let%20v=h;for(const%20o%20of[e.fc,e.fs]){const%20e=o&amp;&amp;n[D(o)];e&amp;&amp;(t.drawImage(e,v,a+98,26,29),v+=30)}const%20k=null==(E=e.pc)?[0,"%23394154","%23c9d1e0"]:c.find((t=&gt;E&gt;=t[0])),S="PC%20"+(null==e.pc?"?":e.pc);var%20E;t.font=U("bold",15);const%20T=t.measureText(S).width+20;G(t,o+348-12-T,a+100,T,26,13),t.fillStyle=k[1],t.fill(),H(t,S,o+348-12-T/2,a+118.5,U("bold",15),k[2],"center")}(t,e,n,o+r%255*360,a+148*Math.floor(r/5))))}if("maimaidx-eng.com"!==location.hostname)return%20void%20k("This%20bookmark%20works%20on%20maimai%20DX%20NET%20International.%20Open%20DX%20NET,%20log%20in,%20then%20tap%20the%20bookmark%20again.","Open%20maimai%20DX%20NET",t+"home/");let%20W=null,K={},V="rating",Q=null;async%20function%20Z(){if(y)return;const%20t=function(t,e,n){const%20o=t=&gt;{const%20e=Math.ceil(t/5);return%20e?136*e+12*(e-1):0},a=290+o(t.old.length)+30,r=a+44+8,s=r+o(t.neu.length)+34,i=s+(t.nEst?24:0)+F-8,c=document.createElement("canvas");c.width=1860,c.height=i;const%20u=c.getContext("2d"),g=u.createLinearGradient(0,0,0,i);g.addColorStop(0,"%23161b26"),g.addColorStop(1,"%230c0f15"),u.fillStyle=g,u.fillRect(0,0,1860,i),function(t,e,n,o,a){G(t,o,a,1788,176,16),t.fillStyle="%23171c27",t.fill(),t.lineWidth=1.5,t.strokeStyle="%23272f3f",t.stroke();const%20r=e.player,s=136;t.save(),G(t,56,56,s,s,14),t.clip();const%20i=n[r.icon];i?t.drawImage(i,56,56,s,s):(t.fillStyle="%232a3142",t.fillRect(56,56,s,s)),t.restore();const%20c=216;if(H(t,r.name||"Player",c,98,U("bold",36),"%23ffffff","left",440),r.trophy){const%20e=f[r.trophyCls]||f.Normal;t.font=U("600",16);const%20n=Math.min(t.measureText(r.trophy).width,410)+28;G(t,c,116,n,32,16),t.fillStyle=e[0]||Y(t,c,n),t.fill(),H(t,r.trophy,230,138,U("600",16),e[1],"left",410)}H(t,"maimai%20DX%20International%20%20\xb7%20%20"+e.date,c,182,U("normal",15),"%238892a6","left",450);const%20u=676,g=r.rating||e.total;H(t,"DX%20RATING",u,76,U("bold",14),"%238892a6");const%20p=d.findIndex((t=&gt;g&gt;=t[0]));t.font=U("bold",58);const%20h=String(g),m=t.measureText(h).width;if(t.fillStyle=d[p][2]||Y(t,u,m),t.textAlign="left",t.fillText(h,u,134),p&gt;0&amp;&amp;H(t,d[p-1][0]-g+"%20to%20"+d[p-1][1],u+m+14,132,U("600",16),"%23a9b3c6"),H(t,"B35%20"+e.sumOld+"%20%20+%20%20B15%20"+e.sumNew+"%20%20=%20%20"+e.total,u,166,U("600",17),"%23d7deea"),r.rating)if(r.rating===e.total)H(t,"\u2713%20Same%20as%20the%20rating%20DX%20NET%20shows",u,192,U("600",15),"%236fe39a");else{const%20n=e.total-r.rating;H(t,"\u26a0%20DX%20NET%20shows%20"+r.rating+"%20(computed%20"+(n&gt;0?"+":"")+n+")"+(e.nEst?"%20%20\xb7%20%20"+e.nEst+"%20estimated%20constant"+(e.nEst&gt;1?"s":""):""),u,192,U("600",15),"%23f5c451","left",480)}const%20b=1226;H(t,"PLAY%20COUNT%20%20\xb7%20%20THESE%20"+(e.old.length+e.neu.length)+"%20CHARTS",b,76,U("bold",14),"%238892a6","left",574);const%20y=H(t,String(e.pcTotal),b,132,U("bold",50),"%23ffffff");if(H(t,"%20plays",b+y+4,132,U("600",20),"%23a9b3c6"),H(t,"avg%20"+e.pcAvg+"%20per%20chart%20%20\xb7%20%20median%20"+e.pcMed+(e.pcMissing?"%20%20\xb7%20%20"+e.pcMissing+"%20unknown":""),b,164,U("600",16),"%23d7deea","left",574),e.top){const%20n=e.top;H(t,"Most%20played:%20"+n.title+"%20"+(l[n.diff]||l.master)[0]+"%20("+n.pc+")",b,192,U("600",16),"%23d7deea","left",574)}}(u,t,n,F,F);const%20p="pc"===e?(t,e)=&gt;(null==e.pc?-1:e.pc)-(null==t.pc?-1:t.pc)||t.no-e.no:(t,e)=&gt;t.no-e.no;$(u,"BEST%2035","older%20versions",t.old,F,238,1788,!0,e),J(u,t.old.slice().sort(p),n,F,290),$(u,"BEST%2015","current%20version",t.neu,F,a,1788,!1,e),J(u,t.neu.slice().sort(p),n,F,r);let%20h=s;return%20t.nEst&amp;&amp;(H(u,"?%20=%20chart%20constant%20not%20found%20in%20the%20song%20list,%20or%20it%20disagrees%20with%20the%20level%20shown%20on%20DX%20NET;%20the%20lowest%20constant%20for%20that%20level%20was%20used.",930,h,U("normal",14),"%23c9a35a","center"),h+=24),H(u,"B50%20+%20Play%20Count%20v1.0.0%20(frankfcc.com/maimai-map)%20%20\xb7%20%20scores%20and%20play%20counts%20read%20from%20DX%20NET%20in%20your%20browser%20%20\xb7%20%20chart%20constants:%20"+(t.src||"unavailable")+(t.srcDate?"%20("+t.srcDate+")":""),930,h,U("normal",14),"%236d778c","center"),c}(W,V,K);if(Q=await%20new%20Promise((e=&gt;t.toBlob(e,"image/png"))),!Q)throw%20S("Your%20browser%20could%20not%20create%20the%20image.");b&amp;&amp;URL.revokeObjectURL(b),b=URL.createObjectURL(Q);const%20e=h(".out");e.textContent="";const%20n=new%20Image;n.alt="Best%2050%20with%20play%20counts",n.src=b;const%20o=document.createElement("div");o.className="hint",o.textContent=r?"Tip:%20long-press%20the%20image%20and%20choose%20\u201cSave%20to%20Photos\u201d,%20or%20tap%20Share.":"Tip:%20use%20Save%20PNG,%20or%20right-click%20the%20image%20to%20save%20or%20copy%20it.",e.append(n,o)}const%20tt=()=&gt;{const%20t=new%20Date,e=t=&gt;String(t).padStart(2,"0");return"b50-playcount-"+t.getFullYear()+e(t.getMonth()+1)+e(t.getDate())+".png"};p.addEventListener("click",(async%20t=&gt;{const%20e=t.target.closest("button");if(!e||e.disabled)return;const%20n=e.dataset.act;if("close"!==n)try{if(e.dataset.sort)V=e.dataset.sort,p.querySelectorAll("[data-sort]").forEach((t=&gt;t.setAttribute("aria-pressed",String(t===e)))),await%20Z();else%20if("save"===n&amp;&amp;b){const%20t=document.createElement("a");t.href=b,t.download=tt(),p.appendChild(t),t.click(),t.remove()}else"share"===n&amp;&amp;Q&amp;&amp;await%20navigator.share({files:[new%20File([Q],tt(),{type:"image/png"})]})}catch(t){t&amp;&amp;"AbortError"!==t.name&amp;&amp;console.warn("[b50pc]",t)}else%20x()}));try{let%20t;v("Reading%20your%20rating%20songs\u2026",.03);try{t=await%20B("home/ratingTargetMusic/")}catch(t){if(t.user)throw%20t;throw%20S("Could%20not%20open%20your%20Rating%20page%20on%20DX%20NET.%20Make%20sure%20you%20are%20logged%20in%20(the%20DX%20NET%20home%20page%20should%20show%20your%20name),%20then%20run%20the%20bookmark%20again.")}const%20e=function(t){const%20e=e=&gt;t.querySelector(e),n={name:T(e(".name_block")?.textContent),rating:parseInt(T(e(".rating_block")?.textContent),10)||0,icon:C(e('img[src*="/img/Icon/"]')?.getAttribute("src")),trophy:T(e(".trophy_inner_block")?.textContent),trophyCls:((e(".trophy_block")?.className||"").match(/trophy_(Normal|Bronze|Silver|Gold|Rainbow)/)||[])[1]||"Normal"},o=[],a=[];let%20r=null,s=0;return%20t.querySelectorAll('.screw_block,%20div[class*="_score_back"]').forEach((t=&gt;{if(t.classList.contains("screw_block")){const%20e=t.textContent;return/rating|\u5bfe\u8c61/i.test(e)?(s++,void(r=/selection|\u5019\u88dc/i.test(e)?null:/new|\u65b0/i.test(e)?a:o)):void(r=null)}if(!r)return;const%20e=function(t){const%20e=e=&gt;t.querySelector(e)?.getAttribute("src")||"",n=e("img.music_kind_icon");return{title:T(t.querySelector(".music_name_block")?.textContent),diff:(e('img[src*="/img/diff_"]').match(/diff_([a-z]+)/)||[])[1]||"",type:/music_dx/.test(n)?"dx":/music_standard/.test(n)?"std":"",lv:T(t.querySelector(".music_lv_block")?.textContent),ach:R(t.querySelector(".music_score_block")?.textContent),rankName:_(e(".ratingtarget_scorerank_img")),idx:t.querySelector('input[name="idx"]')?.value||""}}(t);e.diff&amp;&amp;null!=e.ach&amp;&amp;r.push(e)})),{player:n,old:o,neu:a,sections:s}}(t);if(!e.sections)throw%20S("Could%20not%20find%20the%20rating%20song%20list%20on%20DX%20NET.%20Make%20sure%20you%20are%20logged%20in,%20then%20run%20the%20bookmark%20again.");const%20a=e.old.map((t=&gt;({...t,sec:"old"}))).concat(e.neu.map((t=&gt;({...t,sec:"new"}))));if(!a.length)throw%20S("Your%20DX%20NET%20Rating%20page%20has%20no%20songs%20yet.%20Play%20a%20few%20songs,%20then%20try%20again.");const%20r=async%20function(){try{const%20t=JSON.parse(localStorage.getItem(n)||"null");if(t&amp;&amp;t.m&amp;&amp;Date.now()-t.t&lt;432e5)return%20t}catch(t){}for(const[t,e]of%20o)try{const%20o=await%20fetch(e,{credentials:"omit",referrerPolicy:"no-referrer"});if(!o.ok)continue;const%20a=await%20o.json(),r=q(a);if(Object.keys(r).length&lt;1e3)continue;const%20s={t:Date.now(),src:t,date:String(a.generatedAt||a.updateTime||"").slice(0,10),m:r};try{localStorage.setItem(n,JSON.stringify(s))}catch(t){}return%20s}catch(t){}return{t:0,src:"",date:"",m:{}}}();let%20s=0,i=0;await%20async%20function(t,e,n){let%20o=0,a=null;if(await%20Promise.all(Array.from({length:Math.min(3,t.length)},(async()=&gt;{for(;o&lt;t.length&amp;&amp;!a;){const%20e=t[o++];try{await%20n(e)}catch(t){a=a||t}}}))),a)throw%20a}(a,0,(async%20t=&gt;{try{if(!t.idx)throw%20new%20Error("missing%20idx");Object.assign(t,function(t,e){const%20n=t.querySelector(".basic_block")||t,o={jacket:C(t.querySelector('img[src*="/img/Music/"]')?.getAttribute("src")),artist:T(n.querySelector("div.f_12.break")?.textContent),fc:"",fs:"",pc:null,last:""},a=t.getElementById(e)||t.querySelector(".music_"+e+"_score_back");return%20a?(a.querySelectorAll('img[src*="music_icon_"]').forEach((t=&gt;{const%20e=_(t.getAttribute("src"));/^(fc|fcp|ap|app)$/.test(e)?o.fc=e:/^(sync|fs|fsp|fdx|fdxp)$/.test(e)&amp;&amp;(o.fs=e)})),a.querySelectorAll("tr").forEach((t=&gt;{const%20e=t.querySelectorAll("td");if(e.length&lt;2)return;const%20n=e[0].textContent.toLowerCase().replace(/[\s:\uff1a]/g,""),a=T(e[1].textContent);if(/playcount|\u30d7\u30ec\u30a4\u56de\u6570/.test(n)){const%20t=parseInt(a.replace(/\D/g,""),10);o.pc=isNaN(t)?null:t}else/lastplayed|\u6700\u7d42\u30d7\u30ec\u30a4/.test(n)&amp;&amp;(o.last=a)})),o):o}(await%20B("record/musicDetail/?idx="+encodeURIComponent(t.idx)),t.diff))}catch(t){if(t.user||t.cancel)throw%20t;i++}s++,v("Reading%20song%20pages%20"+s+"/"+a.length+"\u2026",.05+.8*s/a.length)})),v("Loading%20chart%20constants\u2026",.87);const%20l=await%20r;let%20c=0;for(const%20t%20of%20a){let%20e=l.src?z(l,t):null;const%20n=I(t.lv);t.est=!1,(null==e||n&amp;&amp;n[2]&amp;&amp;(e&lt;n[0]||e&gt;n[1]))&amp;&amp;(e=n?n[0]:null,t.est=!0,c++),t.ds=e,t.rt=null!=e&amp;&amp;null!=t.ach?L(e,t.ach)+(/^ap/.test(t.fc||"")?1:0):0}const%20d=(t,e)=&gt;e.rt-t.rt||e.ach-t.ach,f=a.filter((t=&gt;"old"===t.sec)).sort(d),u=a.filter((t=&gt;"new"===t.sec)).sort(d);f.forEach(((t,e)=&gt;{t.no=e+1})),u.forEach(((t,e)=&gt;{t.no=e+1}));const%20g=f.reduce(((t,e)=&gt;t+e.rt),0),m=u.reduce(((t,e)=&gt;t+e.rt),0),b=a.filter((t=&gt;null!=t.pc)).map((t=&gt;t.pc)).sort(((t,e)=&gt;t-e)),y=b.reduce(((t,e)=&gt;t+e),0),w=b.length&gt;&gt;1,x=new%20Date,k=t=&gt;String(t).padStart(2,"0");W={player:e.player,old:f,neu:u,sumOld:g,sumNew:m,total:g+m,nEst:c,src:l.src,srcDate:l.date,date:x.getFullYear()+"-"+k(x.getMonth()+1)+"-"+k(x.getDate())+"%20"+k(x.getHours())+":"+k(x.getMinutes()),pcTotal:y,pcAvg:b.length?(y/b.length).toFixed(1):"0",pcMed:b.length?b.length%252?b[w]:(b[w-1]+b[w])/2:0,pcMissing:a.length-b.length,top:a.filter((t=&gt;null!=t.pc)).sort(((t,e)=&gt;e.pc-t.pc||e.rt-t.rt))[0]};const%20E=new%20Set([P,M]);e.player.icon&amp;&amp;E.add(e.player.icon);for(const%20t%20of%20a){t.jacket&amp;&amp;E.add(t.jacket);for(const%20e%20of[t.rankName,t.fc,t.fs])e&amp;&amp;E.add(D(e))}let%20N=0;await%20Promise.all([...E].map((t=&gt;(t=&gt;new%20Promise((e=&gt;{const%20n=new%20Image,o=setTimeout((()=&gt;e(null)),12e3);n.onload=()=&gt;{clearTimeout(o),e(n)},n.onerror=()=&gt;{clearTimeout(o),e(null)},n.src=t})))(t).then((e=&gt;{K[t]=e,N++,v("Loading%20images%20"+N+"/"+E.size+"\u2026",.88+.08*N/E.size)}))))),v("Drawing\u2026",.97),await%20Z(),p.querySelectorAll("button[disabled]").forEach((t=&gt;{t.disabled=!1}));try{navigator.canShare&amp;&amp;navigator.canShare({files:[new%20File([Q],"b50.png",{type:"image/png"})]})&amp;&amp;(h('[data-act="share"]').hidden=!1)}catch(t){}h(".prog").style.display="none";const%20A=[];i&amp;&amp;A.push(i+"%20song%20page"+(i&gt;1?"s":"")+"%20could%20not%20be%20read%20(shown%20as%20PC%20?)"),l.src?c&amp;&amp;A.push(c+"%20chart%20constant"+(c&gt;1?"s%20were":"%20was")+"%20estimated%20(marked%20?)"):A.push("chart%20constants%20could%20not%20be%20loaded,%20so%20every%20constant%20is%20estimated%20from%20its%20level"),e.player.rating&amp;&amp;e.player.rating!==W.total&amp;&amp;A.push("computed%20rating%20differs%20from%20DX%20NET%20by%20"+(W.total-e.player.rating)),v("Done:%20"+a.length+"%20charts,%20play%20counts%20for%20"+b.length+"."+(A.length?"%20Note:%20"+A.join(";%20")+".":""),1,A.length?"":"ok")}catch(t){if(y)return;console.error("[b50pc]",t),k(t&amp;&amp;t.user?t.message:"Something%20went%20wrong%20("+(t&amp;&amp;t.message||t)+").%20Wait%20a%20minute%20and%20try%20again.")}})();void%200</textarea>
+
+        <div class="tabs" role="tablist" aria-label="Your device">
+          <button class="tab" role="tab" id="t-ios" aria-controls="p-ios" aria-selected="true">iPhone / iPad</button>
+          <button class="tab" role="tab" id="t-and" aria-controls="p-and" aria-selected="false">Android</button>
+          <button class="tab" role="tab" id="t-pc" aria-controls="p-pc" aria-selected="false">Computer</button>
+        </div>
+
+        <div role="tabpanel" id="p-ios" aria-labelledby="t-ios">
+          <ol class="steps">
+            <li>Tap <b>Copy bookmarklet</b> above.</li>
+            <li>In Safari, bookmark any page: tap Share, then <b>Add Bookmark</b>, then Save.</li>
+            <li>Open Bookmarks, tap <b>Edit</b>, tap the new bookmark. Rename it <b>B50 PC</b>, clear the address, paste, then Done.</li>
+            <li>Open <a href="https://maimaidx-eng.com/maimai-mobile/home/" rel="noopener">maimaidx-eng.com</a> and log in. Open Bookmarks and tap <b>B50 PC</b>.</li>
+          </ol>
+        </div>
+        <div role="tabpanel" id="p-and" aria-labelledby="t-and" hidden>
+          <ol class="steps">
+            <li>Tap <b>Copy bookmarklet</b> above.</li>
+            <li>In Chrome, tap ⋮ then ☆ to bookmark any page. Tap <b>Edit</b> on the banner (or find it under ⋮ › Bookmarks).</li>
+            <li>Name it <b>B50PC</b>, replace the URL with the copied code, go back to save.</li>
+            <li>On <a href="https://maimaidx-eng.com/maimai-mobile/home/" rel="noopener">maimaidx-eng.com</a>, logged in, tap the address bar, type <b>B50PC</b> and tap the bookmark suggestion. Chrome on Android only runs bookmarklets this way.</li>
+          </ol>
+        </div>
+        <div role="tabpanel" id="p-pc" aria-labelledby="t-pc" hidden>
+          <ol class="steps">
+            <li>Show the bookmarks bar: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> (<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd> on a Mac).</li>
+            <li>Drag this button onto the bar: <br><a class="drag" id="drag" href="#">B50 + PC</a><br>If dragging does nothing, add any bookmark, edit it, and paste the copied code as its URL.</li>
+            <li>Open <a href="https://maimaidx-eng.com/maimai-mobile/home/" rel="noopener">maimaidx-eng.com</a>, log in, and click the bookmark.</li>
+          </ol>
+        </div>
+        <p class="note" style="margin-top:12px">A run takes about 20 seconds. It opens your 51 DX NET pages at a human pace, then shows the image on top of the page. Save it with Save PNG, Share, or a long-press on the image.</p>
+      </section>
+
+      <section class="pic" aria-labelledby="what">
+        <h2 id="what">Every chart gets its play count</h2>
+        <svg class="tile" viewBox="0 0 348 136" role="img" aria-label="Sample tile: Transcend Lights, Master 13.5, rating 304, 100.8666 percent SSS plus, all perfect, played 12 times">
+          <defs>
+            <linearGradient id="jk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b3cc4"/><stop offset="1" stop-color="#1e8fd6"/></linearGradient>
+            <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset="1" stop-color="#f0a500"/></linearGradient>
+            <clipPath id="jc"><rect x="10" y="10" width="116" height="116" rx="9"/></clipPath>
+          </defs>
+          <rect x="1" y="1" width="346" height="134" rx="14" fill="#1b2130" stroke="#a259e6" stroke-width="2"/>
+          <g clip-path="url(#jc)">
+            <rect x="10" y="10" width="116" height="116" fill="url(#jk)"/>
+            <circle cx="96" cy="44" r="46" fill="#ffffff" opacity=".12"/>
+            <circle cx="40" cy="104" r="34" fill="#ffd166" opacity=".22"/>
+            <path d="M10 92 Q60 62 126 84 L126 126 L10 126Z" fill="#0f1420" opacity=".35"/>
+          </g>
+          <rect x="15" y="15" width="30" height="21" rx="7" fill="#080a10" opacity=".85"/>
+          <text x="21" y="30" fill="#fff" font-size="13" font-weight="700">#5</text>
+          <rect x="15" y="105" width="34" height="16" rx="5" fill="#ff9b2e"/>
+          <text x="32" y="117" fill="#2a1400" font-size="11" font-weight="800" text-anchor="middle">DX</text>
+          <text x="138" y="29" fill="#f2f5fa" font-size="17" font-weight="700">Transcend Lights</text>
+          <rect x="138" y="38" width="80" height="24" rx="7" fill="#a259e6"/>
+          <text x="146" y="55" fill="#fff" font-size="14" font-weight="700">MAS 13.5</text>
+          <text x="226" y="57" fill="#fff" font-size="19" font-weight="700">→ 304</text>
+          <text x="138" y="92" fill="#fff" font-size="22" font-weight="700">100.8666%</text>
+          <text x="265" y="91" fill="url(#gold)" font-size="17" font-weight="800" stroke="#7a4b00" stroke-width=".6">SSS+</text>
+          <circle cx="151" cy="112" r="12" fill="#ff7a3d"/><text x="151" y="116" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">AP</text>
+          <circle cx="179" cy="112" r="12" fill="#5bb8f0"/><text x="179" y="115" fill="#0b2033" font-size="7.5" font-weight="800" text-anchor="middle">SYNC</text>
+          <rect x="274" y="100" width="62" height="26" rx="13" fill="#338ced"/>
+          <text x="305" y="118.5" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">PC 12</text>
+          <g font-size="11" font-weight="800" text-anchor="middle" fill="#241a00">
+            <circle cx="56" cy="25" r="8.5" fill="#ffd166"/><text x="56" y="29">1</text>
+            <circle cx="306" cy="50" r="8.5" fill="#ffd166"/><text x="306" y="54">2</text>
+            <circle cx="329" cy="85" r="8.5" fill="#ffd166"/><text x="329" y="89">3</text>
+            <circle cx="205" cy="112" r="8.5" fill="#ffd166"/><text x="205" y="116">4</text>
+            <circle cx="259" cy="113" r="8.5" fill="#ffd166"/><text x="259" y="117">5</text>
+          </g>
+        </svg>
+        </section>
+      <section class="info" aria-label="What the tile shows">
+        <ol class="parts">
+          <li><i>1</i><span>Its place in your Best 35 or Best 15.</span></li>
+          <li><i>2</i><span>Chart constant and the rating it gives you. All Perfect adds 1.</span></li>
+          <li><i>3</i><span>Your achievement and rank.</span></li>
+          <li><i>4</i><span>Full combo and full sync marks.</span></li>
+          <li class="hero"><i>5</i><span><b>Play count</b> of this difficulty, read from the chart's own DX NET song page.</span></li>
+        </ol>
+        <div class="scale" aria-label="Play count colour scale">Pill colour:
+          <span style="background:#0e3d7e;color:#dbe8ff">1–2</span><span style="background:#1757ac;color:#fff">3–5</span><span style="background:#2370cd;color:#fff">6–10</span><span style="background:#338ced;color:#fff">11–20</span><span style="background:#6aabf1;color:#0b1a33">21–40</span><span style="background:#9dc8f7;color:#0b1a33">41+</span>
+        </div>
+        <p class="note">The header checks that B35 + B15 adds up to the rating DX NET shows, and totals your plays. Switch between rating order and play count order before saving. Sample tile; its play count is made up.</p>
+      </section>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap cols">
+    <section>
+      <h2>What it touches</h2>
+      <ul>
+        <li>Reads your DX NET Rating page and the song page of each of your 50 charts, the same pages you open by tapping, at about three a second.</li>
+        <li>Downloads one public chart-constant list (maistats song DB, with dxrating as backup) without your cookies, and keeps it on your device for 12 hours.</li>
+        <li>Never asks for your password, never changes anything on DX NET, and sends your scores nowhere. The image is made inside your browser.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>How the numbers work</h2>
+      <p>Each chart's rating:</p>
+      <p class="formula">floor(constant × min(achievement, 100.5%) × rank factor) + 1 if AP</p>
+      <p>Checked against two real Best 50 lists, 14981 (10536 + 4445) and 13733: both totals came out exact. A <b>?</b> after a constant means the list did not have it or it disagreed with the level DX NET shows, so the lowest constant for that level was used.</p>
+    </section>
+    <section>
+      <h2>If something goes wrong</h2>
+      <ul>
+        <li><b>“DX NET answered with its error page”</b>: you were logged out or DX NET is in maintenance. Log in again and rerun.</li>
+        <li><b>Nothing happens</b>: the bookmark's address must start with <kbd>javascript:</kbd> and hold the whole code. Paste it again.</li>
+        <li><b>PC ?</b> on a few tiles: those song pages did not load. Run it again a minute later.</li>
+      </ul>
+    </section>
+  </div>
+  <div class="wrap">
+    <p class="fine">Readable source: <a href="b50pc.js">b50pc.js</a>. Bookmarklet as text: <a href="bookmarklet.txt">bookmarklet.txt</a>. Not affiliated with SEGA; maimai is SEGA's trademark.</p>
+  </div>
+</main>
+
+<script>
+{
+  const code = document.getElementById('code');
+  const msg = document.getElementById('msg');
+  const say = (t, ok) => { msg.textContent = t; msg.className = 'msg' + (ok ? ' ok' : ''); };
+  document.getElementById('copy').addEventListener('click', async () => {
+    const text = code.value.trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      say('Copied. Now paste it as a bookmark’s address (steps below).', true);
+      return;
+    } catch (e) { /* fall through to selection */ }
+    code.focus();
+    code.select();
+    code.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    say(ok ? 'Copied. Now paste it as a bookmark’s address (steps below).' : 'The code is selected. Press and hold it, then Copy.', ok);
+  });
+
+  const drag = document.getElementById('drag');
+  drag.href = code.value.trim();
+  drag.addEventListener('click', (e) => { e.preventDefault(); say('Drag the purple button to your bookmarks bar instead of clicking it.', false); });
+
+  const tabs = [...document.querySelectorAll('.tab')];
+  const pick = (id) => tabs.forEach((t) => {
+    const on = t.id === id;
+    t.setAttribute('aria-selected', String(on));
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((t) => t.addEventListener('click', () => pick(t.id)));
+  const ua = navigator.userAgent;
+  pick(/iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 't-ios' : /Android/.test(ua) ? 't-and' : 't-pc');
+}
+</script>
+
+</body>
+</html>

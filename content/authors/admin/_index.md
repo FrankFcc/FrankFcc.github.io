@@ -17,7 +17,7 @@ status:
 superuser: true
 
 # Role/position/tagline
-role: Ph.D. Student in Computer Science at University of Southern California
+role: Ph.D. Candidate in Computer Science
 
 # Organizations/Affiliations to show in About widget
 organizations:
@@ -25,22 +25,22 @@ organizations:
     url: https://www.usc.edu/
 
 # Short bio (displayed in user profile at end of posts)
-bio: Hi, I'm Changcheng, a Ph.D. student in Computer Science at the University of Southern California, advised by Prof. Ram Nevatia. My research focuses on computer vision, deep learning, machine learning, and multimodal large language models for visual understanding and long-term action anticipation.
+bio: I'm a Ph.D. candidate in Computer Science at the University of Southern California, advised by Prof. Ram Nevatia. I study how computer vision models recognize people across cameras and anticipate what happens next in a video.
 
 # Interests to show in About widget
 interests:
   - Computer Vision
-  - Deep Learning
-  - Machine Learning
-  - Large Language Models
-  - Multimodal Learning
+  - Video Understanding
+  - Person Re-Identification
+  - Vision-Language Models
+  - Multimodal Document Understanding
 
 # Education to show in About widget
 education:
   courses:
-    - course: PhD in Computer Science
+    - course: Ph.D. in Computer Science
       institution: University of Southern California
-      year: 
+      year: 2023–present
     - course: MS in Computer Science
       institution: Brown University
       year: 2021-2023
@@ -117,5 +117,10 @@ social:
 highlight_name: true
 ---
 
-Hi, I'm Changcheng, a Ph.D. student in Computer Science advised by <a href="https://sites.usc.edu/iris-cvlab/professor-ram-nevatia/">Prof. Ram Nevatia</a> at the University of Southern California. Before USC, I completed my M.S. in Computer Science at Brown University in 2023 under the guidance of <a href="https://chensun.me/index.html">Prof. Chen Sun</a>, and my B.S. in Computer Science at the University of Illinois Urbana-Champaign in 2021. My research focuses on computer vision, deep learning, machine learning, and multimodal large language models for visual understanding, long-term action anticipation, robust out-of-distribution inference, and transferable downstream vision systems.
-{style="text-align: justify;"}
+Hi, I'm Changcheng, a Ph.D. candidate in Computer Science at the University of Southern California. I work in the IRIS Computer Vision Lab with <a href="https://sites.usc.edu/iris-cvlab/professor-ram-nevatia/">Prof. Ram Nevatia</a>.
+
+My research focuses on video understanding. I study how models can recognize the same person across cameras, even when their clothing changes. I've also worked on anticipating future actions from first-person video.
+
+In summer 2026, I joined Capital One's AI Foundations team as an Applied Research Scientist Intern. I worked on vision-language models that answer questions about long documents and point readers to the text, tables, or figures that support each answer.
+
+Before USC, I earned my M.S. in Computer Science at Brown University in 2023, advised by <a href="https://chensun.me/index.html">Prof. Chen Sun</a>, and my B.S. in Computer Science at the University of Illinois Urbana-Champaign in 2021.

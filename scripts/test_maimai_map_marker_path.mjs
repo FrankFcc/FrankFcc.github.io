@@ -1147,15 +1147,19 @@ const currentMapped = currentPayload.locations.filter(
 assert.equal(fetchCounts.get("/data/maimai_locations.json"), 1);
 assert.equal(fetchCounts.has("/data/maimai_locations_worldwide.json"), false);
 assert.equal(fetchCounts.has("https://sega-register.wahlap.net/api/sega/maidx/rest/location"), false);
-assert.equal(elements["[data-stat-total]"].textContent, "1,111 locations");
-assert.equal(elements["[data-stat-mapped]"].textContent, "1,096 mapped");
+const totalCount = currentPayload.locations.length;
+const totalLabel = `${totalCount.toLocaleString("en-US")} locations`;
+const mappedLabel = currentMapped.toLocaleString("en-US");
+const listOnlyCount = totalCount - currentMapped;
+assert.equal(elements["[data-stat-total]"].textContent, totalLabel);
+assert.equal(elements["[data-stat-mapped]"].textContent, `${mappedLabel} mapped`);
 assert.equal(elements["[data-stat-areas]"].textContent, "2 areas");
-assert.equal(elements["[data-visible-count]"].textContent, "1,111 locations");
+assert.equal(elements["[data-visible-count]"].textContent, totalLabel);
 assert.equal((elements["[data-list]"].innerHTML.match(/<article/g) ?? []).length, 250);
-assert.ok(elements["[data-list]"].innerHTML.includes("861 more hidden by list limit"));
+assert.ok(elements["[data-list]"].innerHTML.includes(`${totalCount - 250} more hidden by list limit`));
 assert.equal(
   elements["[data-status]"].textContent,
-  "1,096 mapped locations grouped into zoomable clusters from the official coordinate dataset. 15 filtered locations do not include official coordinates and remain list-only.",
+  `${mappedLabel} mapped locations grouped into zoomable clusters from the official coordinate dataset. ${listOnlyCount} filtered locations do not include official coordinates and remain list-only.`,
 );
 assert.equal(elements["[data-map]"].classList.contains("is-loaded"), true);
 assert.equal(markerCount, currentMapped);
@@ -2015,7 +2019,7 @@ assert.equal(fallbackMarkerCount, currentMapped);
 assert.equal(fallbackAttachCount, currentMapped);
 assert.equal(
   elements["[data-status]"].textContent,
-  "1,096 Google Maps markers loaded from the official coordinate dataset. 15 filtered locations do not include official coordinates and remain list-only.",
+  `${mappedLabel} Google Maps markers loaded from the official coordinate dataset. ${listOnlyCount} filtered locations do not include official coordinates and remain list-only.`,
 );
 
 const missingKeyBaiduZoomControls = new FakeElement();

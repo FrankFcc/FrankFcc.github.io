@@ -1,19 +1,23 @@
 {{- $cfg := site.Data.visitors -}}
 {{- $widgetId := $cfg.widget_id | default "frankfcc26" -}}
 {{- $mapSlot := $cfg.map_slot | default "frankmap" -}}
-{{- $statsURL := printf "https://whos.amung.us/stats/%s/" $widgetId -}}
+{{- $historyURL := printf "https://whos.amung.us/stats/history/%s/" $widgetId -}}
+{{- $mapURL := printf "https://whos.amung.us/stats/maps/%s/" $widgetId -}}
 <div class="visitor-panel">
   <div class="visitor-panel-copy">
     <span>Live Traffic</span>
     <strong>Visitor Map</strong>
-    <p>See where recent visitors are joining from around the world.</p>
-    <a href="{{ $statsURL }}" target="_blank" rel="noopener">Open visitor history</a>
+    <p>Explore traffic over time and see where visitors connect from.</p>
+    <nav aria-label="Public visitor reports">
+      <a href="{{ $historyURL }}" target="_blank" rel="noopener">Traffic history</a> ·
+      <a href="{{ $mapURL }}" target="_blank" rel="noopener">Location map</a>
+    </nav>
   </div>
   <div class="visitor-panel-map" aria-label="Live visitor map">
     <div class="visitor-map-frame">
       <script id="_wau{{ $mapSlot }}">var _wau = _wau || []; _wau.push(["map", "{{ $widgetId }}", "{{ $mapSlot }}", "720", "360", "night", "cross-blue"]);</script>
       <script async src="https://waust.at/m.js"></script>
-      <noscript><a href="{{ $statsURL }}">View visitor history</a></noscript>
+      <noscript><a href="{{ $mapURL }}">View the location map</a></noscript>
     </div>
   </div>
 </div>

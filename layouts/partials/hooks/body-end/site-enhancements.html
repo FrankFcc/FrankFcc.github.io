@@ -2,3 +2,10 @@
 {{ if eq .RelPermalink "/myanime/" }}
   <script src="{{ "js/bangumi-anime.js" | relURL }}" defer></script>
 {{ end }}
+{{ if and hugo.IsProduction (ne .Kind "404") }}
+  <p class="text-center px-3"><small>
+    Site analytics record page, time and approximate country.
+    <a href="https://frankfcc-visit-report.frankfu322.chatgpt.site/" rel="noreferrer">Owner dashboard</a>
+  </small></p>
+  <script src="{{ "js/page-visit.js" | relURL }}" data-visit-path="{{ .RelPermalink }}" defer></script>
+{{ end }}

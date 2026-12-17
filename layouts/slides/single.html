@@ -1,0 +1,6 @@
+{{ define "main" }}
+  {{ partial "slides" (union (slice .Page) .Pages) }}
+  {{ if hugo.IsProduction }}
+    <script src="{{ "js/page-visit.js" | relURL }}" data-visit-path="{{ .RelPermalink }}" defer></script>
+  {{ end }}
+{{ end }}

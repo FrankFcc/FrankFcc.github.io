@@ -9,16 +9,17 @@
     <strong>Visitor Map</strong>
     <p>Explore traffic over time and see where visitors connect from.</p>
     <nav aria-label="Public visitor reports">
-      <a href="{{ $historyURL }}" target="_blank" rel="noopener">Traffic history</a> ·
-      <a href="{{ $mapURL }}" target="_blank" rel="noopener">Location map</a>
+      <a href="{{ $historyURL }}" target="_blank" rel="noreferrer">Traffic history</a> ·
+      <a href="{{ $mapURL }}" target="_blank" rel="noreferrer">Location map</a>
     </nav>
     <p><a href="https://frankfcc-visit-report.frankfu322.chatgpt.site/" rel="noreferrer">Owner dashboard</a> · Sign-in required</p>
   </div>
   <div class="visitor-panel-map" aria-label="Live visitor map">
     <div class="visitor-map-frame">
-      <script id="_wau{{ $mapSlot }}">var _wau = _wau || []; _wau.push(["map", "{{ $widgetId }}", "{{ $mapSlot }}", "720", "360", "night", "cross-blue"]);</script>
-      <script async src="https://waust.at/m.js"></script>
-      <noscript><a href="{{ $mapURL }}">View the location map</a></noscript>
+      <a href="{{ $mapURL }}" rel="noreferrer" style="display:grid;place-items:center;color:white">View the location map</a>
+      {{ if hugo.IsProduction }}
+        <script id="_wau{{ $mapSlot }}" src="{{ "js/home-visitor-map.js" | relURL }}" data-widget-id="{{ $widgetId }}" data-map-slot="{{ $mapSlot }}" defer></script>
+      {{ end }}
     </div>
   </div>
 </div>
